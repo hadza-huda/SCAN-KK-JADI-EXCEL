@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan Kartu Keluarga ke Excel</title>
+    <!-- Library Tesseract.js untuk membaca teks dari gambar (OCR) -->
+    <script src="https://jsdelivr.net"></script>
+    <!-- Library SheetJS untuk export langsung ke file Excel (.xlsx) -->
+    <script src="https://jsdelivr.net"></script>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --success: #188038;
+            --bg: #f4f6f9;
+            --card: #ffffff;
+        }
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: var(--bg); margin: 0; padding: 15px; color: #202124; }
+        .container { max-width: 900px; margin: auto; }
+        .card { background: var(--card); border-radius: 12px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 16px; }
+        h2 { margin-top: 0; font-size: 1.3rem; color: var(--primary); text-align: center; }
+        p.subtitle { text-align: center; font-size: 0.88rem; color: #5f6368; margin-top: -10px; margin-bottom: 16px; }
+        
+        .upload-area {
+            border: 2px dashed #8ab4f8;
+            border-radius: 10px;
+            padding: 25px 15px;
+            text-align: center;
+            background: #f8faff;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .upload-area:hover { background: #eef4fe; }
+        input[type="file"] { display: none; }
+        
+        .btn {
+            display: inline-block;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            margin-top: 10px;
+            color: white;
+        }
+        .btn-primary { background: var(--primary); }
+        .btn-success { background: var(--success); }
+        .btn-secondary { background: #5f6368; }
+        .btn:disabled { background: #ccc; cursor: not-allowed; }
+        
+        #preview-container { text-align: center; margin-top: 12px; display: none; }
+        #preview-img { max-width: 100%; max-height: 280px; border-radius: 8px; border: 1px solid #ddd; }
+        
+        .progress-box { display: none; margin-top: 15px; }
+        .progress-bar-bg { width: 100%; background: #e0e0e0; border-radius: 10px; overflow: hidden; height: 12px; }
+        .progress-bar { width: 0%; height: 100%; background: var(--primary); transition: width 0.3s; }
+        #status-text { font-size: 0.85rem; text-align: center; margin-top: 6px; color: #444; font-weight: 500; }
+
+        .table-wrapper { overflow-x: auto; margin-top: 12px; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 700px; }
+        th, td { border: 1px solid #dadce0; padding: 8px; text-align: left; }
+        th { background: #e8f0fe; color: #1967d2; font-weight: 600; }
+        td[contenteditable="true"] { background: #fffdf5; }
+        td[contenteditable="true"]:focus { outline: 2px solid var(--primary); background: #fff; }
+        
+        .raw-text-box {
+            width: 100%; height: 130px; margin-top: 10px; padding: 10px;
+            border: 1px solid #ccc; border-radius: 8px; font-size: 0.82rem; font-family: monospace;
+        }
+        .tips { font-size: 0.8rem; color: #555; background: #fff8e1; padding: 10px; border-radius: 8px; border-left: 4px solid #ffb300; margin-bottom: 12px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <h2>📷 Scan Kartu Keluarga ke Excel</h2>
+        <p class="subtitle">Foto KK dari HP, otomatis baca NIK & Nama, lalu unduh jadi Excel</p>
+        
+        <div class="tips">
+            💡 <b>Tips agar hasil akurat:</b> Foto KK secara mendatar (landscape), cahaya terang, tidak buram/silau pantulan plastik, dan potong (crop) bagian tepi yang tidak perlu.
+        </div>
+
+        <label class="upload-area" for="imageInput">
+            <div style="font-size: 2rem;">📁 / 📷</div>
+            <div style="font-weight: 600; color: #1a73e8; margin-top: 5px;">Ketuk di sini untuk Ambil Foto KK atau Pilih dari Galeri</div>
+            <div style="font-size: 0.8rem; color: #666; margin-top: 4px;">Format: JPG, PNG, JPEG</div>
+        </label>
+        <input type="file" id="imageInput" accept="image/*">
+
+        <div id="preview-container">
+            <img id="preview-img" src="" alt="Preview KK">
+            <button id="scanBtn" class="btn btn-primary" onclick="mulaiScan()">🔍 Mulai Baca Teks KK</button>
+        </div>
+
+        <div class="progress-box" id="progressBox">
+            <div class="progress-bar-bg">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div id="status-text">Mempersiapkan mesin pembaca teks...</div>
+        </div>
+    </div>
+
+    <div class="card" id="resultCard" style="display: none;">
+        <h3 style="margin-top:0; font-size:1.1rem;">📊 Hasil Data Terbaca (Bisa Diedit Langsung)</h3>
+        <p style="font-size:0.82rem; color:#555; margin-top:-6px;">Ketuk pada kotak tabel di bawah jika ada huruf/angka yang perlu diperbaiki sebelum disimpan ke Excel.</p>
+        
+        <div class="table-wrapper">
+            <table id="dataTable">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>No. KK</th>
+                        <th>NIK (16 Digit)</th>
+                        <th>Nama Lengkap</th>
+                        <th>Jenis Kelamin</th>
+                        <th>Tempat, Tgl Lahir</th>
+                        <th>Alamat / Keterangan</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px;">
+            <button class="btn btn-secondary" style="flex: 1;" onclick="tambahBaris()">➕ Tambah Baris Manual</button>
+            <button class="btn btn-success" style="flex: 2;" onclick="exportKeExcel()">📥 Download File Excel (.xlsx)</button>
+        </div>
+
+        <details style="margin-top: 15px;">
+            <summary style="cursor: pointer; font-size: 0.85rem; color: #1a73e8; font-weight: 600;">Lihat Teks Mentah Hasil Scan (Untuk Copy-Paste Manual)</summary>
+            <textarea id="rawText" class="raw-text-box" readonly></textarea>
+        </details>
+    </div>
+</div>
+
+<script>
+    const imageInput = document.getElementById('imageInput');
+    const previewContainer = document.getElementById('preview-container');
+    const previewImg = document.getElementById('preview-img');
+    const scanBtn = document.getElementById('scanBtn');
+    const progressBox = document.getElementById('progressBox');
+    const progressBar = document.getElementById('progressBar');
+    const statusText = document.getElementById('status-text');
+    const resultCard = document.getElementById('resultCard');
+    const tableBody = document.getElementById('tableBody');
+    const rawText = document.getElementById('rawText');
+
+    let selectedFile = null;
+
+    // Menampilkan preview foto saat dipilih/difoto
+    imageInput.addEventListener('change', function(e) {
+        if (e.target.files && e.target.files[0]) {
+            selectedFile = e.target.files[0];
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                previewImg.src = event.target.result;
+                previewContainer.style.display = 'block';
+            };
+            reader.readAsDataURL(selectedFile);
+        }
+    });
+
+    // Proses membaca gambar dengan OCR
+    async function mulaiScan() {
+        if (!selectedFile) return alert("Pilih foto terlebih dahulu!");
+
+        scanBtn.disabled = true;
+        progressBox.style.display = 'block';
+        progressBar.style.width = '10%';
+        statusText.innerText = "Memuat bahasa Indonesia (pertama kali butuh kuota internet)...";
+
+        try {
+            const worker = await Tesseract.createWorker('ind', 1, {
+                logger: m => {
+                    if (m.status === 'recognizing text') {
+                        const pct = Math.round(m.progress * 100);
+                        progressBar.style.width = pct + '%';
+                        statusText.innerText = `Membaca teks dari foto KK: ${pct}%`;
+                    }
+                }
+            });
+
+            const ret = await worker.recognize(selectedFile);
+            const text = ret.data.text;
+            await worker.terminate();
+
+            rawText.value = text;
+            prosesTeksKK(text);
+
+            statusText.innerText = "✅ Selesai membaca foto!";
+            progressBar.style.width = '100%';
+            resultCard.style.display = 'block';
+            resultCard.scrollIntoView({ behavior: 'smooth' });
+        } catch (err) {
+            alert("Gagal membaca gambar: " + err.message);
+            statusText.innerText = "❌ Terjadi kesalahan saat memproses gambar.";
+        } finally {
+            scanBtn.disabled = false;
+        }
+    }
+
+    // Ekstraksi pola data KK Indonesia (No KK, NIK 16 digit, Nama, TTL, Alamat)
+    function prosesTeksKK(text) {
+        const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 2);
+        
+        // Cari semua deretan angka 16 digit (No KK dan NIK)
+        const angka16Digit = text.match(/\b\d{16}\b/g) || [];
+        let noKK = angka16Digit.length > 0 ? angka16Digit[0] : "";
+        
+        // Kumpulkan NIK unik selain No KK (atau termasuk jika muncul di baris anggota)
+        let daftarNIK = [];
+        lines.forEach(line => {
+            const matchNik = line.match(/\b\d{16}\b/);
+            if (matchNik) {
