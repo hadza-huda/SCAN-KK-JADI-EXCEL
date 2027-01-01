@@ -1,0 +1,25 @@
+{
+  "name": "Scan KK ke Google Sheet",
+  "short_name": "Scan KK",
+  "description": "Scan Kartu Keluarga via kamera/galeri lalu simpan ke Google Sheet atau Excel.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f6f9",
+  "theme_color": "#1a73e8",
+  "icons": [
+    {
+      "src": "./ICON.PNG",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./ICON.PNG",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
