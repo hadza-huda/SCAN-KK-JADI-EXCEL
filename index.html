@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan Kartu Keluarga ke Google Sheet & Excel</title>
+
+    <!-- Icon Tab Browser & Apple Touch Icon -->
+    <link rel="icon" type="image/png" href="./ICON.PNG">
+    <link rel="shortcut icon" type="image/png" href="./ICON.PNG">
+    <link rel="apple-touch-icon" href="./ICON.PNG">
+
+    <!-- PWA Manifest & Warna Bar -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#1a73e8">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Scan KK">
+
+    <!-- Library Tesseract.js untuk membaca teks dari gambar (OCR) -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <!-- Library SheetJS untuk export langsung ke file Excel (.xlsx) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --success: #188038;
+            --sheet: #0f9d58;
+            --bg: #f4f6f9;
+            --card: #ffffff;
+        }
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: var(--bg); margin: 0; padding: 15px; color: #202124; }
+        .container { max-width: 900px; margin: auto; }
+        .card { background: var(--card); border-radius: 12px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 16px; }
+        .brand-header { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px; }
+        .brand-logo { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; }
+        h2 { margin: 0; font-size: 1.3rem; color: var(--primary); text-align: center; }
+        p.subtitle { text-align: center; font-size: 0.88rem; color: #5f6368; margin-top: 2px; margin-bottom: 16px; }
+
+        .install-banner {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: #e8f0fe;
+            border: 1px solid #aecbfa;
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            font-size: 0.88rem;
+        }
+        .btn-install {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .upload-area {
+            display: block;
+            border: 2px dashed #8ab4f8;
+            border-radius: 10px;
+            padding: 25px 15px;
+            text-align: center;
+            background: #f8faff;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .upload-area:hover { background: #eef4fe; }
+        input[type="file"] { display: none; }
+        
+        .btn {
+            display: inline-block;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            margin-top: 10px;
+            color: white;
+        }
+        .btn-primary { background: var(--primary); }
+        .btn-success { background: var(--success); }
+        .btn-sheet { background: var(--sheet); }
+        .btn-secondary { background: #5f6368; }
+        .btn-danger { background: #d93025; padding: 6px 10px; font-size: 0.8rem; width: auto; margin: 0; }
+        .btn:disabled { background: #ccc; cursor: not-allowed; }
+        
+        #preview-container { text-align: center; margin-top: 12px; display: none; }
+        #preview-img { max-width: 100%; max-height: 280px; border-radius: 8px; border: 1px solid #ddd; }
+        
+        .progress-box { display: none; margin-top: 15px; }
+        .progress-bar-bg { width: 100%; background: #e0e0e0; border-radius: 10px; overflow: hidden; height: 12px; }
+        .progress-bar { width: 0%; height: 100%; background: var(--primary); transition: width 0.3s; }
+        #status-text { font-size: 0.85rem; text-align: center; margin-top: 6px; color: #444; font-weight: 500; }
+
+        .table-wrapper { overflow-x: auto; margin-top: 12px; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 750px; }
+        th, td { border: 1px solid #dadce0; padding: 8px; text-align: left; }
+        th { background: #e8f0fe; color: #1967d2; font-weight: 600; }
+        td[contenteditable="true"] { background: #fffdf5; }
+        td[contenteditable="true"]:focus { outline: 2px solid var(--primary); background: #fff; }
+        
+        .raw-text-box {
+            width: 100%; height: 130px; margin-top: 10px; padding: 10px;
+            border: 1px solid #ccc; border-radius: 8px; font-size: 0.82rem; font-family: monospace;
+        }
+        .tips { font-size: 0.8rem; color: #555; background: #fff8e1; padding: 10px; border-radius: 8px; border-left: 4px solid #ffb300; margin-bottom: 12px; }
+        .action-group { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+        .action-group .btn { flex: 1; min-width: 180px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="installBanner" class="install-banner">
+        <span>📲 Pasang aplikasi <b>Scan KK</b> ke layar utama HP.</span>
+        <button id="installBtn" class="btn-install" type="button">Instal</button>
+    </div>
+
+    <div class="card">
+        <div class="brand-header">
+            <img src="./ICON.PNG" alt="Logo Scan KK" class="brand-logo">
+            <h2>Scan Kartu Keluarga ke Google Sheet</h2>
+        </div>
+        <p class="subtitle">Foto KK dari HP, otomatis baca NIK & Nama, lalu simpan ke Google Sheet / Excel</p>
+        
+        <div class="tips">
+            💡 <b>Tips agar hasil akurat:</b> Foto KK secara mendatar (landscape), cahaya terang, tidak buram/silau pantulan plastik, dan potong (crop) bagian tepi yang tidak perlu.
+        </div>
+
+        <label class="upload-area" for="imageInput">
+            <div style="font-size: 2rem;">📁 / 📷</div>
+            <div style="font-weight: 600; color: #1a73e8; margin-top: 5px;">Ketuk di sini untuk Ambil Foto KK atau Pilih dari Galeri</div>
+            <div style="font-size: 0.8rem; color: #666; margin-top: 4px;">Format: JPG, PNG, JPEG</div>
+        </label>
+        <input type="file" id="imageInput" accept="image/*">
+
+        <div id="preview-container">
+            <img id="preview-img" src="" alt="Preview KK">
+            <button id="scanBtn" class="btn btn-primary" onclick="mulaiScan()">🔍 Mulai Baca Teks KK</button>
+        </div>
+
+        <div class="progress-box" id="progressBox">
+            <div class="progress-bar-bg">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div id="status-text">Mempersiapkan mesin pembaca teks...</div>
+        </div>
+    </div>
+
+    <div class="card" id="resultCard" style="display: none;">
+        <h3 style="margin-top:0; font-size:1.1rem;">📊 Hasil Data Terbaca (Bisa Diedit Langsung)</h3>
+        <p style="font-size:0.82rem; color:#555; margin-top:-6px;">Ketuk pada kotak tabel di bawah jika ada huruf/angka yang perlu diperbaiki sebelum dikirim ke Google Sheet.</p>
+        
+        <div class="table-wrapper">
+            <table id="dataTable">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>No. KK</th>
+                        <th>NIK (16 Digit)</th>
+                        <th>Nama Lengkap</th>
+                        <th>Jenis Kelamin</th>
+                        <th>Tempat, Tgl Lahir</th>
+                        <th>Alamat / Keterangan</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+
+        <div class="action-group">
+            <button class="btn btn-secondary" onclick="tambahBaris()">➕ Tambah Baris</button>
+            <button class="btn btn-sheet" id="sendSheetBtn" onclick="kirimKeGoogleSheet()">☁️ Simpan ke Google Sheet</button>
+            <button class="btn btn-success" onclick="exportKeExcel()">📥 Download Excel (.xlsx)</button>
+        </div>
+
+        <details style="margin-top: 15px;">
+            <summary style="cursor: pointer; font-size: 0.85rem; color: #1a73e8; font-weight: 600;">Lihat Teks Mentah Hasil Scan (Untuk Copy-Paste Manual)</summary>
+            <textarea id="rawText" class="raw-text-box" readonly></textarea>
+        </details>
+    </div>
+</div>
+
+<script>
+    const GOOGLE_SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbz65mr0CYY6gWYGur0me7pT6Pj1ddJ6Te_69jdwKEnph5xRh5ASyYBwfxE4wscm9Bh3/exec";
+
+    // Registrasi Service Worker PWA
+    if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+            navigator.serviceWorker.register("./sw.js").catch((err) => {
+                console.warn("SW gagal didaftarkan:", err);
+            });
+        });
+    }
+
+    // Prompt Instalasi PWA di HP / Desktop
+    let deferredPrompt = null;
+    const installBanner = document.getElementById("installBanner");
+    const installBtn = document.getElementById("installBtn");
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBanner.style.display = "flex";
+    });
+
+    installBtn.addEventListener("click", async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBanner.style.display = "none";
+    });
+
+    window.addEventListener("appinstalled", () => {
+        installBanner.style.display = "none";
+    });
+
+    const imageInput = document.getElementById('imageInput');
+    const previewContainer = document.getElementById('preview-container');
+    const previewImg = document.getElementById('preview-img');
+    const scanBtn = document.getElementById('scanBtn');
+    const progressBox = document.getElementById('progressBox');
+    const progressBar = document.getElementById('progressBar');
+    const statusText = document.getElementById('status-text');
+    const resultCard = document.getElementById('resultCard');
+    const tableBody = document.getElementById('tableBody');
+    const rawText = document.getElementById('rawText');
+
+    let selectedFile = null;
+
+    imageInput.addEventListener('change', function(e) {
+        if (e.target.files && e.target.files[0]) {
+            selectedFile = e.target.files[0];
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                previewImg.src = event.target.result;
+                previewContainer.style.display = 'block';
+            };
+            reader.readAsDataURL(selectedFile);
+        }
+    });
+
+    async function mulaiScan() {
+        if (!selectedFile) return alert("Pilih foto terlebih dahulu!");
+
+        scanBtn.disabled = true;
+        progressBox.style.display = 'block';
+        progressBar.style.width = '10%';
+        statusText.innerText = "Memuat bahasa Indonesia (pertama kali butuh kuota internet)...";
+
+        try {
+            const worker = await Tesseract.createWorker('ind', 1, {
+                logger: m => {
+                    if (m.status === 'recognizing text') {
+                        const pct = Math.round(m.progress * 100);
+                        progressBar.style.width = pct + '%';
+                        statusText.innerText = `Membaca teks dari foto KK: ${pct}%`;
+                    }
+                }
+            });
+
+            const ret = await worker.recognize(selectedFile);
+            const text = ret.data.text;
+            await worker.terminate();
+
+            rawText.value = text;
+            prosesTeksKK(text);
+
+            statusText.innerText = "✅ Selesai membaca foto!";
+            progressBar.style.width = '100%';
+            resultCard.style.display = 'block';
+            resultCard.scrollIntoView({ behavior: 'smooth' });
+        } catch (err) {
+            alert("Gagal membaca gambar: " + err.message);
+            statusText.innerText = "❌ Terjadi kesalahan saat memproses gambar.";
+        } finally {
+            scanBtn.disabled = false;
+        }
+    }
+
+    function prosesTeksKK(text) {
+        tableBody.innerHTML = "";
+        const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 2);
+        const angka16Digit = text.match(/\b\d{16}\b/g) || [];
+        let noKK = angka16Digit.length > 0 ? angka16Digit[0] : "";
+
+        let daftarNIK = [];
+        lines.forEach(line => {
+            const matchNik = line.match(/\b\d{16}\b/);
+            if (matchNik) {
+                const nik = matchNik[0];
+                if (nik !== noKK && !daftarNIK.some(item => item.nik === nik)) {
+                    let jk = "";
+                    if (/LAKI/i.test(line)) jk = "LAKI-LAKI";
+                    else if (/PEREMPUAN/i.test(line)) jk = "PEREMPUAN";
+                    daftarNIK.push({ noKK: noKK, nik: nik, nama: "", jk: jk, ttl: "", alamat: "" });
+                }
+            }
+        });
+
+        if (daftarNIK.length === 0) {
+            tambahBaris(noKK, "", "", "", "", "");
+        } else {
+            daftarNIK.forEach(item => {
+                tambahBaris(item.noKK, item.nik, item.nama, item.jk, item.ttl, item.alamat);
+            });
+        }
+    }
+
+    function tambahBaris(noKK = "", nik = "", nama = "", jk = "", ttl = "", alamat = "") {
+        const rowCount = tableBody.rows.length + 1;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${rowCount}</td>
+            <td contenteditable="true">${noKK}</td>
+            <td contenteditable="true">${nik}</td>
+            <td contenteditable="true">${nama}</td>
+            <td contenteditable="true">${jk}</td>
+            <td contenteditable="true">${ttl}</td>
+            <td contenteditable="true">${alamat}</td>
+            <td><button class="btn btn-danger" onclick="hapusBaris(this)">Hapus</button></td>
+        `;
+        tableBody.appendChild(tr);
+    }
+
+    function hapusBaris(btn) {
+        btn.closest('tr').remove();
+        Array.from(tableBody.rows).forEach((row, idx) => {
+            row.cells[0].innerText = idx + 1;
+        });
+    }
+
+    function ambilDataTabel() {
+        const rows = [];
+        Array.from(tableBody.rows).forEach(row => {
+            rows.push({
+                noKK: row.cells[1].innerText.trim(),
+                nik: row.cells[2].innerText.trim(),
+                nama: row.cells[3].innerText.trim(),
+                jk: row.cells[4].innerText.trim(),
+                ttl: row.cells[5].innerText.trim(),
+                alamat: row.cells[6].innerText.trim()
+            });
+        });
+        return rows;
+    }
+
+    async function kirimKeGoogleSheet() {
+        const rows = ambilDataTabel();
+        if (rows.length === 0) return alert("Tabel masih kosong!");
+
+        const btn = document.getElementById('sendSheetBtn');
+        btn.disabled = true;
+        btn.innerText = "⏳ Mengirim...";
+
+        try {
+            await fetch(GOOGLE_SHEET_WEBAPP_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({ rows: rows })
+            });
+            alert(`✅ Berhasil! ${rows.length} baris data telah dikirim ke Google Sheet.`);
+        } catch (err) {
+            alert("❌ Gagal mengirim ke Google Sheet: " + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.innerText = "☁️ Simpan ke Google Sheet";
+        }
+    }
+
+    function exportKeExcel() {
+        const rows = ambilDataTabel();
+        if (rows.length === 0) return alert("Tabel masih kosong!");
+
+        const wsData = [["No", "No. KK", "NIK", "Nama Lengkap", "Jenis Kelamin", "Tempat, Tgl Lahir", "Alamat / Keterangan"]];
+        rows.forEach((r, i) => {
+            wsData.push([i + 1, r.noKK, r.nik, r.nama, r.jk, r.ttl, r.alamat]);
+        });
+
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.aoa_to_sheet(wsData);
+        XLSX.utils.book_append_sheet(wb, ws, "Data KK");
+        XLSX.writeFile(wb, "Hasil_Scan_KK.xlsx");
+    }
+</script>
+
+</body>
+</html>
