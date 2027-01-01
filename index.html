@@ -3,400 +3,337 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Scan Kartu Keluarga ke Google Sheet & Excel</title>
+    <title>Scan KK ke Form Santri (1448-1449 H)</title>
 
-    <!-- Icon Tab Browser & Apple Touch Icon -->
     <link rel="icon" type="image/png" href="./ICON.PNG">
     <link rel="shortcut icon" type="image/png" href="./ICON.PNG">
     <link rel="apple-touch-icon" href="./ICON.PNG">
-
-    <!-- PWA Manifest & Warna Bar -->
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#1a73e8">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="Scan KK">
 
-    <!-- Library Tesseract.js untuk membaca teks dari gambar (OCR) -->
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-    <!-- Library SheetJS untuk export langsung ke file Excel (.xlsx) -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <style>
-        :root {
-            --primary: #1a73e8;
-            --success: #188038;
-            --sheet: #0f9d58;
-            --bg: #f4f6f9;
-            --card: #ffffff;
-        }
-        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background: var(--bg); margin: 0; padding: 15px; color: #202124; }
-        .container { max-width: 900px; margin: auto; }
-        .card { background: var(--card); border-radius: 12px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 16px; }
-        .brand-header { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px; }
-        .brand-logo { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; }
-        h2 { margin: 0; font-size: 1.3rem; color: var(--primary); text-align: center; }
-        p.subtitle { text-align: center; font-size: 0.88rem; color: #5f6368; margin-top: 2px; margin-bottom: 16px; }
-
-        .install-banner {
-            display: none;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            background: #e8f0fe;
-            border: 1px solid #aecbfa;
-            border-radius: 10px;
-            padding: 10px 14px;
-            margin-bottom: 14px;
-            font-size: 0.88rem;
-        }
-        .btn-install {
-            background: var(--primary);
-            color: #fff;
-            border: none;
-            border-radius: 8px;
-            padding: 8px 14px;
-            font-weight: 600;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-
-        .upload-area {
-            display: block;
-            border: 2px dashed #8ab4f8;
-            border-radius: 10px;
-            padding: 25px 15px;
-            text-align: center;
-            background: #f8faff;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-        .upload-area:hover { background: #eef4fe; }
-        input[type="file"] { display: none; }
-        
-        .btn {
-            display: inline-block;
-            width: 100%;
-            padding: 12px;
-            border: none;
-            border-radius: 8px;
-            font-size: 0.95rem;
-            font-weight: 600;
-            cursor: pointer;
-            text-align: center;
-            margin-top: 10px;
-            color: white;
-        }
-        .btn-primary { background: var(--primary); }
-        .btn-success { background: var(--success); }
-        .btn-sheet { background: var(--sheet); }
-        .btn-secondary { background: #5f6368; }
-        .btn-danger { background: #d93025; padding: 6px 10px; font-size: 0.8rem; width: auto; margin: 0; }
-        .btn:disabled { background: #ccc; cursor: not-allowed; }
-        
-        #preview-container { text-align: center; margin-top: 12px; display: none; }
-        #preview-img { max-width: 100%; max-height: 280px; border-radius: 8px; border: 1px solid #ddd; }
-        
-        .progress-box { display: none; margin-top: 15px; }
-        .progress-bar-bg { width: 100%; background: #e0e0e0; border-radius: 10px; overflow: hidden; height: 12px; }
-        .progress-bar { width: 0%; height: 100%; background: var(--primary); transition: width 0.3s; }
-        #status-text { font-size: 0.85rem; text-align: center; margin-top: 6px; color: #444; font-weight: 500; }
-
-        .table-wrapper { overflow-x: auto; margin-top: 12px; }
-        table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 750px; }
-        th, td { border: 1px solid #dadce0; padding: 8px; text-align: left; }
-        th { background: #e8f0fe; color: #1967d2; font-weight: 600; }
-        td[contenteditable="true"] { background: #fffdf5; }
-        td[contenteditable="true"]:focus { outline: 2px solid var(--primary); background: #fff; }
-        
-        .raw-text-box {
-            width: 100%; height: 130px; margin-top: 10px; padding: 10px;
-            border: 1px solid #ccc; border-radius: 8px; font-size: 0.82rem; font-family: monospace;
-        }
-        .tips { font-size: 0.8rem; color: #555; background: #fff8e1; padding: 10px; border-radius: 8px; border-left: 4px solid #ffb300; margin-bottom: 12px; }
-        .action-group { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-        .action-group .btn { flex: 1; min-width: 180px; }
+        :root { --primary:#1a73e8; --success:#188038; --sheet:#0f9d58; --bg:#f4f6f9; --card:#fff; }
+        * { box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+        body { background:var(--bg); margin:0; padding:15px; color:#202124; }
+        .container { max-width:960px; margin:auto; }
+        .card { background:var(--card); border-radius:12px; padding:18px; box-shadow:0 2px 8px rgba(0,0,0,.08); margin-bottom:16px; }
+        .brand-header { display:flex; align-items:center; justify-content:center; gap:10px; }
+        .brand-logo { width:38px; height:38px; border-radius:10px; object-fit:cover; }
+        h2 { margin:0; font-size:1.25rem; color:var(--primary); }
+        p.subtitle { text-align:center; font-size:.86rem; color:#5f6368; margin:4px 0 14px; }
+        .upload-area { display:block; border:2px dashed #8ab4f8; border-radius:10px; padding:22px; text-align:center; background:#f8faff; cursor:pointer; }
+        input[type="file"] { display:none; }
+        .btn { width:100%; padding:11px; border:none; border-radius:8px; font-weight:600; color:#fff; cursor:pointer; margin-top:10px; }
+        .btn-primary { background:var(--primary); }
+        .btn-sheet { background:var(--sheet); }
+        .btn-success { background:var(--success); }
+        .btn-secondary { background:#5f6368; }
+        .btn-danger { background:#d93025; padding:6px 10px; width:auto; margin:0; font-size:.8rem; }
+        #preview-img { max-width:100%; max-height:260px; border-radius:8px; margin-top:10px; }
+        .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin-top:10px; }
+        label.field { display:flex; flex-direction:column; font-size:.8rem; color:#444; font-weight:600; gap:4px; }
+        input, select, textarea { padding:8px 10px; border:1px solid #dadce0; border-radius:8px; font-size:.9rem; }
+        .table-wrapper { overflow-x:auto; margin-top:12px; }
+        table { width:100%; border-collapse:collapse; font-size:.85rem; min-width:760px; }
+        th, td { border:1px solid #dadce0; padding:7px; }
+        th { background:#e8f0fe; color:#1967d2; }
+        td[contenteditable="true"] { background:#fffdf5; }
+        .action-group { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+        .action-group .btn { flex:1; min-width:180px; }
+        .progress-box { display:none; margin-top:12px; }
+        .progress-bar-bg { width:100%; background:#e0e0e0; height:10px; border-radius:8px; overflow:hidden; }
+        .progress-bar { width:0%; height:100%; background:var(--primary); }
+        #status-text { font-size:.84rem; text-align:center; margin-top:6px; }
     </style>
 </head>
 <body>
-
 <div class="container">
-    <div id="installBanner" class="install-banner">
-        <span>📲 Pasang aplikasi <b>Scan KK</b> ke layar utama HP.</span>
-        <button id="installBtn" class="btn-install" type="button">Instal</button>
-    </div>
-
     <div class="card">
         <div class="brand-header">
-            <img src="./ICON.PNG" alt="Logo Scan KK" class="brand-logo">
-            <h2>Scan Kartu Keluarga ke Google Sheet</h2>
+            <img src="./ICON.PNG" alt="Logo" class="brand-logo">
+            <h2>Scan KK → Form Santri 1448-1449 H</h2>
         </div>
-        <p class="subtitle">Foto KK dari HP, otomatis baca NIK & Nama, lalu simpan ke Google Sheet / Excel</p>
-        
-        <div class="tips">
-            💡 <b>Tips agar hasil akurat:</b> Foto KK secara mendatar (landscape), cahaya terang, tidak buram/silau pantulan plastik, dan potong (crop) bagian tepi yang tidak perlu.
-        </div>
+        <p class="subtitle">Pilih nama acuan (Kolom E) dari anggota KK untuk mengisi otomatis Ayah, Ibu, No. KK, dan NIK</p>
 
         <label class="upload-area" for="imageInput">
-            <div style="font-size: 2rem;">📁 / 📷</div>
-            <div style="font-weight: 600; color: #1a73e8; margin-top: 5px;">Ketuk di sini untuk Ambil Foto KK atau Pilih dari Galeri</div>
-            <div style="font-size: 0.8rem; color: #666; margin-top: 4px;">Format: JPG, PNG, JPEG</div>
+            <div style="font-size:1.8rem;">📷 / 📁</div>
+            <div style="color:#1a73e8;font-weight:600;">Ambil Foto KK atau Pilih dari Galeri</div>
         </label>
         <input type="file" id="imageInput" accept="image/*">
 
-        <div id="preview-container">
+        <div id="preview-container" style="display:none;text-align:center;">
             <img id="preview-img" src="" alt="Preview KK">
-            <button id="scanBtn" class="btn btn-primary" onclick="mulaiScan()">🔍 Mulai Baca Teks KK</button>
+            <button id="scanBtn" class="btn btn-primary" onclick="mulaiScan()">🔍 Baca Teks KK</button>
         </div>
 
         <div class="progress-box" id="progressBox">
-            <div class="progress-bar-bg">
-                <div class="progress-bar" id="progressBar"></div>
-            </div>
-            <div id="status-text">Mempersiapkan mesin pembaca teks...</div>
+            <div class="progress-bar-bg"><div class="progress-bar" id="progressBar"></div></div>
+            <div id="status-text">Memproses...</div>
         </div>
     </div>
 
-    <div class="card" id="resultCard" style="display: none;">
-        <h3 style="margin-top:0; font-size:1.1rem;">📊 Hasil Data Terbaca (Bisa Diedit Langsung)</h3>
-        <p style="font-size:0.82rem; color:#555; margin-top:-6px;">Ketuk pada kotak tabel di bawah jika ada huruf/angka yang perlu diperbaiki sebelum dikirim ke Google Sheet.</p>
-        
+    <div class="card" id="resultCard" style="display:none;">
+        <h3 style="margin-top:0;">1. Daftar Anggota KK Terbaca (Bisa Diedit)</h3>
         <div class="table-wrapper">
-            <table id="dataTable">
+            <table>
                 <thead>
                     <tr>
-                        <th>No</th>
-                        <th>No. KK</th>
-                        <th>NIK (16 Digit)</th>
-                        <th>Nama Lengkap</th>
-                        <th>Jenis Kelamin</th>
-                        <th>Tempat, Tgl Lahir</th>
-                        <th>Alamat / Keterangan</th>
-                        <th>Aksi</th>
+                        <th>No</th><th>No. KK</th><th>NIK (16 Digit)</th><th>Nama Lengkap</th>
+                        <th>JK (L/P)</th><th>TTL (Kota, Tgl-Bln-Thn)</th><th>Ket/Hubungan</th><th>Aksi</th>
                     </tr>
                 </thead>
                 <tbody id="tableBody"></tbody>
             </table>
         </div>
+        <button class="btn btn-secondary" style="width:auto;padding:8px 14px;" onclick="tambahBaris()">➕ Tambah Anggota</button>
 
-        <div class="action-group">
-            <button class="btn btn-secondary" onclick="tambahBaris()">➕ Tambah Baris</button>
-            <button class="btn btn-sheet" id="sendSheetBtn" onclick="kirimKeGoogleSheet()">☁️ Simpan ke Google Sheet</button>
-            <button class="btn btn-success" onclick="exportKeExcel()">📥 Download Excel (.xlsx)</button>
+        <h3 style="margin-top:18px;">2. Acuan Nama Santri (Kolom E) & Auto-Isi Form</h3>
+        <div class="grid-2">
+            <label class="field">
+                Acuan Nama Santri (Kolom E)
+                <select id="acuanSelect" onchange="terapkanAcuan()"></select>
+            </label>
+            <label class="field">NISN (Kolom B)<input id="f_nisn" type="text"></label>
+            <label class="field">NIK Santri (Kolom D)<input id="f_nik" type="text"></label>
+            <label class="field">Nama Lengkap Santri (Kolom E)<input id="f_nama" type="text"></label>
+            <label class="field">No. KK (Kolom Z)<input id="f_nokk" type="text"></label>
+            <label class="field">JK L/P (Kolom J)<input id="f_jk" type="text"></label>
+            <label class="field">Tempat Lahir (Kolom F)<input id="f_tmpt" type="text"></label>
+            <label class="field">Tgl / Bln / Thn (G/H/I)<div style="display:flex;gap:6px;"><input id="f_tgl" placeholder="Tgl" style="width:33%"><input id="f_bln" placeholder="Bln" style="width:33%"><input id="f_thn" placeholder="Thn" style="width:34%"></div></label>
+            <label class="field">No. HP (Kolom K)<input id="f_hp" type="text"></label>
+            <label class="field">Alamat RT/RW/Kode Pos (Kolom U)<input id="f_alamat" type="text"></label>
+            <label class="field">Kelurahan (V)<input id="f_kel" type="text"></label>
+            <label class="field">Kecamatan (W)<input id="f_kec" type="text"></label>
+            <label class="field">Kab./Kota (X)<input id="f_kab" type="text"></label>
+            <label class="field">Provinsi (Y)<input id="f_prov" type="text" value="JAWA TENGAH"></label>
         </div>
 
-        <details style="margin-top: 15px;">
-            <summary style="cursor: pointer; font-size: 0.85rem; color: #1a73e8; font-weight: 600;">Lihat Teks Mentah Hasil Scan (Untuk Copy-Paste Manual)</summary>
-            <textarea id="rawText" class="raw-text-box" readonly></textarea>
+        <div class="grid-2" style="margin-top:12px;">
+            <label class="field">Ayah Kandung (AB)<input id="f_ayah_nama" type="text"></label>
+            <label class="field">NIK Ayah (AD)<input id="f_ayah_nik" type="text"></label>
+            <label class="field">Ibu Kandung (AK)<input id="f_ibu_nama" type="text"></label>
+            <label class="field">NIK Ibu (AM)<input id="f_ibu_nik" type="text"></label>
+        </div>
+
+        <div class="action-group">
+            <button class="btn btn-sheet" id="sendBtn" onclick="kirimKeSheet()">☁️ Simpan ke DATA SANTRI 1448-1449 H</button>
+            <button class="btn btn-success" onclick="exportExcel()">📥 Export Excel (.xlsx)</button>
+        </div>
+
+        <details style="margin-top:14px;">
+            <summary style="cursor:pointer;color:#1a73e8;font-weight:600;">Lihat Teks Mentah OCR</summary>
+            <textarea id="rawText" style="width:100%;height:120px;margin-top:8px;" readonly></textarea>
         </details>
     </div>
 </div>
 
 <script>
-    const GOOGLE_SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbz65mr0CYY6gWYGur0me7pT6Pj1ddJ6Te_69jdwKEnph5xRh5ASyYBwfxE4wscm9Bh3/exec";
+const GOOGLE_SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbz65mr0CYY6gWYGur0me7pT6Pj1ddJ6Te_69jdwKEnph5xRh5ASyYBwfxE4wscm9Bh3/exec";
 
-    // Registrasi Service Worker PWA
-    if ("serviceWorker" in navigator) {
-        window.addEventListener("load", () => {
-            navigator.serviceWorker.register("./sw.js").catch((err) => {
-                console.warn("SW gagal didaftarkan:", err);
-            });
-        });
-    }
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
 
-    // Prompt Instalasi PWA di HP / Desktop
-    let deferredPrompt = null;
-    const installBanner = document.getElementById("installBanner");
-    const installBtn = document.getElementById("installBtn");
+const imageInput = document.getElementById("imageInput");
+const tableBody = document.getElementById("tableBody");
+const acuanSelect = document.getElementById("acuanSelect");
+let selectedFile = null;
 
-    window.addEventListener("beforeinstallprompt", (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-        installBanner.style.display = "flex";
-    });
+imageInput.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    selectedFile = file;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+        document.getElementById("preview-img").src = ev.target.result;
+        document.getElementById("preview-container").style.display = "block";
+    };
+    reader.readAsDataURL(file);
+});
 
-    installBtn.addEventListener("click", async () => {
-        if (!deferredPrompt) return;
-        deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
-        deferredPrompt = null;
-        installBanner.style.display = "none";
-    });
-
-    window.addEventListener("appinstalled", () => {
-        installBanner.style.display = "none";
-    });
-
-    const imageInput = document.getElementById('imageInput');
-    const previewContainer = document.getElementById('preview-container');
-    const previewImg = document.getElementById('preview-img');
-    const scanBtn = document.getElementById('scanBtn');
-    const progressBox = document.getElementById('progressBox');
-    const progressBar = document.getElementById('progressBar');
-    const statusText = document.getElementById('status-text');
-    const resultCard = document.getElementById('resultCard');
-    const tableBody = document.getElementById('tableBody');
-    const rawText = document.getElementById('rawText');
-
-    let selectedFile = null;
-
-    imageInput.addEventListener('change', function(e) {
-        if (e.target.files && e.target.files[0]) {
-            selectedFile = e.target.files[0];
-            const reader = new FileReader();
-            reader.onload = function(event) {
-                previewImg.src = event.target.result;
-                previewContainer.style.display = 'block';
-            };
-            reader.readAsDataURL(selectedFile);
-        }
-    });
-
-    async function mulaiScan() {
-        if (!selectedFile) return alert("Pilih foto terlebih dahulu!");
-
-        scanBtn.disabled = true;
-        progressBox.style.display = 'block';
-        progressBar.style.width = '10%';
-        statusText.innerText = "Memuat bahasa Indonesia (pertama kali butuh kuota internet)...";
-
-        try {
-            const worker = await Tesseract.createWorker('ind', 1, {
-                logger: m => {
-                    if (m.status === 'recognizing text') {
-                        const pct = Math.round(m.progress * 100);
-                        progressBar.style.width = pct + '%';
-                        statusText.innerText = `Membaca teks dari foto KK: ${pct}%`;
-                    }
-                }
-            });
-
-            const ret = await worker.recognize(selectedFile);
-            const text = ret.data.text;
-            await worker.terminate();
-
-            rawText.value = text;
-            prosesTeksKK(text);
-
-            statusText.innerText = "✅ Selesai membaca foto!";
-            progressBar.style.width = '100%';
-            resultCard.style.display = 'block';
-            resultCard.scrollIntoView({ behavior: 'smooth' });
-        } catch (err) {
-            alert("Gagal membaca gambar: " + err.message);
-            statusText.innerText = "❌ Terjadi kesalahan saat memproses gambar.";
-        } finally {
-            scanBtn.disabled = false;
-        }
-    }
-
-    function prosesTeksKK(text) {
-        tableBody.innerHTML = "";
-        const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 2);
-        const angka16Digit = text.match(/\b\d{16}\b/g) || [];
-        let noKK = angka16Digit.length > 0 ? angka16Digit[0] : "";
-
-        let daftarNIK = [];
-        lines.forEach(line => {
-            const matchNik = line.match(/\b\d{16}\b/);
-            if (matchNik) {
-                const nik = matchNik[0];
-                if (nik !== noKK && !daftarNIK.some(item => item.nik === nik)) {
-                    let jk = "";
-                    if (/LAKI/i.test(line)) jk = "LAKI-LAKI";
-                    else if (/PEREMPUAN/i.test(line)) jk = "PEREMPUAN";
-                    daftarNIK.push({ noKK: noKK, nik: nik, nama: "", jk: jk, ttl: "", alamat: "" });
+async function mulaiScan() {
+    if (!selectedFile) return alert("Pilih foto KK dulu.");
+    const btn = document.getElementById("scanBtn");
+    btn.disabled = true;
+    document.getElementById("progressBox").style.display = "block";
+    try {
+        const worker = await Tesseract.createWorker("ind", 1, {
+            logger: (m) => {
+                if (m.status === "recognizing text") {
+                    const pct = Math.round(m.progress * 100);
+                    document.getElementById("progressBar").style.width = pct + "%";
+                    document.getElementById("status-text").innerText = `Membaca KK: ${pct}%`;
                 }
             }
         });
+        const ret = await worker.recognize(selectedFile);
+        await worker.terminate();
+        document.getElementById("rawText").value = ret.data.text;
+        prosesTeksKK(ret.data.text);
+        document.getElementById("resultCard").style.display = "block";
+    } catch (err) {
+        alert("Gagal OCR: " + err.message);
+    } finally {
+        btn.disabled = false;
+    }
+}
 
-        if (daftarNIK.length === 0) {
-            tambahBaris(noKK, "", "", "", "", "");
-        } else {
-            daftarNIK.forEach(item => {
-                tambahBaris(item.noKK, item.nik, item.nama, item.jk, item.ttl, item.alamat);
-            });
+function prosesTeksKK(text) {
+    tableBody.innerHTML = "";
+    const nums16 = text.match(/\b\d{16}\b/g) || [];
+    const noKK = nums16[0] || "";
+    const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
+
+    const anggota = [];
+    lines.forEach((line) => {
+        const m = line.match(/\b\d{16}\b/);
+        if (m && m[0] !== noKK) {
+            const jk = /PEREMPUAN|WANITA|\bP\b/i.test(line) ? "P" : (/LAKI|\bL\b/i.test(line) ? "L" : "");
+            anggota.push({ noKK, nik: m[0], nama: "", jk, ttl: "", ket: "" });
         }
+    });
+
+    if (!anggota.length) tambahBaris(noKK, "", "", "", "", "");
+    else anggota.forEach(a => tambahBaris(a.noKK, a.nik, a.nama, a.jk, a.ttl, a.ket));
+    refreshAcuanDropdown();
+}
+
+function tambahBaris(noKK="", nik="", nama="", jk="", ttl="", ket="") {
+    const idx = tableBody.rows.length + 1;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+        <td>${idx}</td>
+        <td contenteditable="true" oninput="refreshAcuanDropdown()">${noKK}</td>
+        <td contenteditable="true" oninput="refreshAcuanDropdown()">${nik}</td>
+        <td contenteditable="true" oninput="refreshAcuanDropdown()">${nama}</td>
+        <td contenteditable="true" oninput="refreshAcuanDropdown()">${jk}</td>
+        <td contenteditable="true" oninput="refreshAcuanDropdown()">${ttl}</td>
+        <td contenteditable="true" oninput="refreshAcuanDropdown()">${ket}</td>
+        <td><button class="btn btn-danger" onclick="hapusBaris(this)">Hapus</button></td>`;
+    tableBody.appendChild(tr);
+}
+
+function hapusBaris(btn) {
+    btn.closest("tr").remove();
+    Array.from(tableBody.rows).forEach((r, i) => r.cells[0].innerText = i + 1);
+    refreshAcuanDropdown();
+}
+
+function ambilAnggota() {
+    return Array.from(tableBody.rows).map((r, i) => ({
+        index: i,
+        noKK: r.cells[1].innerText.trim(),
+        nik: r.cells[2].innerText.trim(),
+        nama: r.cells[3].innerText.trim(),
+        jk: r.cells[4].innerText.trim().toUpperCase(),
+        ttl: r.cells[5].innerText.trim(),
+        ket: r.cells[6].innerText.trim().toUpperCase()
+    }));
+}
+
+function refreshAcuanDropdown() {
+    const list = ambilAnggota();
+    const prev = acuanSelect.value;
+    acuanSelect.innerHTML = list.map(item =>
+        `<option value="${item.index}">${item.index + 1}. ${item.nama || "(Belum diisi)"} — ${item.nik || "-"}</option>`
+    ).join("");
+    if (prev !== "" && Number(prev) < list.length) acuanSelect.value = prev;
+    terapkanAcuan();
+}
+
+function parseTTL(ttlStr) {
+    const parts = ttlStr.split(",");
+    const tempat = (parts[0] || "").trim().toUpperCase();
+    const m = (parts[1] || "").match(/(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+    return { tempat, tgl: m?.[1] || "", bln: m?.[2] || "", thn: m?.[3] || "" };
+}
+
+function terapkanAcuan() {
+    const list = ambilAnggota();
+    if (!list.length) return;
+    const terpilih = list[Number(acuanSelect.value || 0)] || list[0];
+    const ttl = parseTTL(terpilih.ttl);
+
+    document.getElementById("f_nokk").value = terpilih.noKK;
+    document.getElementById("f_nik").value = terpilih.nik;
+    document.getElementById("f_nama").value = terpilih.nama;
+    document.getElementById("f_jk").value = terpilih.jk;
+    document.getElementById("f_tmpt").value = ttl.tempat;
+    document.getElementById("f_tgl").value = ttl.tgl;
+    document.getElementById("f_bln").value = ttl.bln;
+    document.getElementById("f_thn").value = ttl.thn;
+
+    // Deteksi otomatis Ayah & Ibu dari daftar anggota KK jika ada keterangan
+    const ayah = list.find(x => /KEPALA|SUAMI|AYAH/i.test(x.ket)) || list.find(x => x.jk === "L" && x.index !== terpilih.index);
+    const ibu  = list.find(x => /ISTRI|IBU/i.test(x.ket)) || list.find(x => x.jk === "P" && x.index !== terpilih.index);
+
+    if (ayah) {
+        document.getElementById("f_ayah_nama").value = ayah.nama;
+        document.getElementById("f_ayah_nik").value = ayah.nik;
     }
-
-    function tambahBaris(noKK = "", nik = "", nama = "", jk = "", ttl = "", alamat = "") {
-        const rowCount = tableBody.rows.length + 1;
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td>${rowCount}</td>
-            <td contenteditable="true">${noKK}</td>
-            <td contenteditable="true">${nik}</td>
-            <td contenteditable="true">${nama}</td>
-            <td contenteditable="true">${jk}</td>
-            <td contenteditable="true">${ttl}</td>
-            <td contenteditable="true">${alamat}</td>
-            <td><button class="btn btn-danger" onclick="hapusBaris(this)">Hapus</button></td>
-        `;
-        tableBody.appendChild(tr);
+    if (ibu) {
+        document.getElementById("f_ibu_nama").value = ibu.nama;
+        document.getElementById("f_ibu_nik").value = ibu.nik;
     }
+}
 
-    function hapusBaris(btn) {
-        btn.closest('tr').remove();
-        Array.from(tableBody.rows).forEach((row, idx) => {
-            row.cells[0].innerText = idx + 1;
-        });
-    }
+async function kirimKeSheet() {
+    const namaAcuan = document.getElementById("f_nama").value.trim();
+    if (!namaAcuan) return alert("Nama acuan (Kolom E) wajib diisi.");
 
-    function ambilDataTabel() {
-        const rows = [];
-        Array.from(tableBody.rows).forEach(row => {
-            rows.push({
-                noKK: row.cells[1].innerText.trim(),
-                nik: row.cells[2].innerText.trim(),
-                nama: row.cells[3].innerText.trim(),
-                jk: row.cells[4].innerText.trim(),
-                ttl: row.cells[5].innerText.trim(),
-                alamat: row.cells[6].innerText.trim()
-            });
-        });
-        return rows;
-    }
-
-    async function kirimKeGoogleSheet() {
-        const rows = ambilDataTabel();
-        if (rows.length === 0) return alert("Tabel masih kosong!");
-
-        const btn = document.getElementById('sendSheetBtn');
-        btn.disabled = true;
-        btn.innerText = "⏳ Mengirim...";
-
-        try {
-            await fetch(GOOGLE_SHEET_WEBAPP_URL, {
-                method: "POST",
-                mode: "no-cors",
-                headers: { "Content-Type": "text/plain;charset=utf-8" },
-                body: JSON.stringify({ rows: rows })
-            });
-            alert(`✅ Berhasil! ${rows.length} baris data telah dikirim ke Google Sheet.`);
-        } catch (err) {
-            alert("❌ Gagal mengirim ke Google Sheet: " + err.message);
-        } finally {
-            btn.disabled = false;
-            btn.innerText = "☁️ Simpan ke Google Sheet";
+    const santri = {
+        nisn: document.getElementById("f_nisn").value.trim(),
+        nik: document.getElementById("f_nik").value.trim(),
+        nama: namaAcuan,
+        noKK: document.getElementById("f_nokk").value.trim(),
+        jk: document.getElementById("f_jk").value.trim(),
+        tempatLahir: document.getElementById("f_tmpt").value.trim(),
+        tglLahir: document.getElementById("f_tgl").value.trim(),
+        blnLahir: document.getElementById("f_bln").value.trim(),
+        thnLahir: document.getElementById("f_thn").value.trim(),
+        noHp: document.getElementById("f_hp").value.trim(),
+        alamat: document.getElementById("f_alamat").value.trim(),
+        kelurahan: document.getElementById("f_kel").value.trim(),
+        kecamatan: document.getElementById("f_kec").value.trim(),
+        kabKota: document.getElementById("f_kab").value.trim(),
+        provinsi: document.getElementById("f_prov").value.trim(),
+        ayah: {
+            nama: document.getElementById("f_ayah_nama").value.trim(),
+            nik: document.getElementById("f_ayah_nik").value.trim()
+        },
+        ibu: {
+            nama: document.getElementById("f_ibu_nama").value.trim(),
+            nik: document.getElementById("f_ibu_nik").value.trim()
         }
-    }
+    };
 
-    function exportKeExcel() {
-        const rows = ambilDataTabel();
-        if (rows.length === 0) return alert("Tabel masih kosong!");
-
-        const wsData = [["No", "No. KK", "NIK", "Nama Lengkap", "Jenis Kelamin", "Tempat, Tgl Lahir", "Alamat / Keterangan"]];
-        rows.forEach((r, i) => {
-            wsData.push([i + 1, r.noKK, r.nik, r.nama, r.jk, r.ttl, r.alamat]);
+    const btn = document.getElementById("sendBtn");
+    btn.disabled = true;
+    try {
+        await fetch(GOOGLE_SHEET_WEBAPP_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ santri })
         });
-
-        const wb = XLSX.utils.book_new();
-        const ws = XLSX.utils.aoa_to_sheet(wsData);
-        XLSX.utils.book_append_sheet(wb, ws, "Data KK");
-        XLSX.writeFile(wb, "Hasil_Scan_KK.xlsx");
+        alert(`✅ Data "${namaAcuan}" dikirim ke sheet DATA SANTRI 1448-1449 H.`);
+    } catch (err) {
+        alert("❌ Gagal kirim: " + err.message);
+    } finally {
+        btn.disabled = false;
     }
+}
+
+function exportExcel() {
+    const rows = ambilAnggota();
+    const data = [["No", "No. KK", "NIK", "Nama Lengkap", "JK", "TTL", "Keterangan"]];
+    rows.forEach((r, i) => data.push([i + 1, r.noKK, r.nik, r.nama, r.jk, r.ttl, r.ket]));
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(data), "Hasil KK");
+    XLSX.writeFile(wb, "Hasil_Scan_KK.xlsx");
+}
 </script>
-
 </body>
 </html>
